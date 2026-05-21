@@ -1,51 +1,43 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Payments;
+use App\Http\Controllers\Datatables;
+use App\Http\Controllers\Callbacks;
+use App\Http\Controllers\Auth\LoginController;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
-*/
-Route::get('/', 'Payments@index')->name('home');
-Route::get('/register/{shortcode}','Payments@register');
-Route::get('/dashboard','Payments@index');
-Route::post('/dashboard','Payments@index2');
-Route::get('/shortcode','Payments@shortcode');
-Route::get('/services','Payments@services');
-Route::post('/signin','Login@signin');
-Route::get('/transaction','Payments@transaction');
-Route::get('/grouptrans/{shortcode}','Payments@checktrans');
-Route::get('/grouptrans/{shortcode}/{service}','Payments@checktrans');
-Route::post('/alltrans','Datatables@alltrans');
-Route::post('/shortcodetrans','Datatables@get_trans_by_shortcode');
-Route::post('/servicetrans','Datatables@get_trans_by_service');
+Route::get('/', [Payments::class, 'index'])->name('home');
+Route::get('/register/{shortcode}', [Payments::class, 'register']);
+Route::get('/dashboard', [Payments::class, 'index']);
+Route::post('/dashboard', [Payments::class, 'index2']);
+Route::get('/shortcode', [Payments::class, 'shortcode']);
+Route::get('/services', [Payments::class, 'services']);
+Route::post('/signin', [LoginController::class, 'login']);
+Route::get('/transaction', [Payments::class, 'transaction']);
+Route::get('/grouptrans/{shortcode}', [Payments::class, 'checktrans']);
+Route::get('/grouptrans/{shortcode}/{service}', [Payments::class, 'checktrans']);
+Route::post('/alltrans', [Datatables::class, 'alltrans']);
+Route::post('/shortcodetrans', [Datatables::class, 'get_trans_by_shortcode']);
+Route::post('/servicetrans', [Datatables::class, 'get_trans_by_service']);
 Auth::routes();
-Route::get('/home', 'Payments@index')->name('home');
-Route::post('/saveshortcode','Payments@saveshortcode');
-Route::post('/editshortcode','Payments@editshortcode');
-Route::post('/notify', 'Payments@startnotification');
-Route::post('/addservice','Payments@addservice');
-Route::post('/editservice','Payments@editservice');
-Route::get('/users',function (){
-    $this->data['user']     = \App\Models\Role::where('user_id', \Auth::User()->id)->where('access_name', 'users')->first();
-    $this->data['userimg']  = \App\Models\Role::where('user_id', \Auth::User()->id)->where('access_name', 'thumbnail')->first();
-    return view('admin.modules.users',$this->data);
-});
-Route::post('/get_users','Datatables@get_users');
-Route::post('/adduser','Payments@add_user');
-Route::post('/edituser','Payments@edit_user');
-Route::post('/updaterecord','Payments@updaterecord');
-Route::get('/c2btest','Payments@c2btest');
+Route::get('/home', [Payments::class, 'index'])->name('home');
+Route::post('/saveshortcode', [Payments::class, 'saveshortcode']);
+Route::post('/editshortcode', [Payments::class, 'editshortcode']);
+Route::post('/notify', [Payments::class, 'startnotification']);
+Route::post('/addservice', [Payments::class, 'addservice']);
+Route::post('/editservice', [Payments::class, 'editservice']);
+Route::get('/users', function () {
+    $data['user']    = \App\Models\Role::where('user_id', \Auth::User()->id)->where('access_name', 'users')->first();
+    $data['userimg'] = \App\Models\Role::where('user_id', \Auth::User()->id)->where('access_name', 'thumbnail')->first();
+    return view('admin.modules.users', $data);
+})->middleware('auth');
+Route::post('/get_users', [Datatables::class, 'get_users']);
+Route::post('/adduser', [Payments::class, 'add_user']);
+Route::post('/edituser', [Payments::class, 'edit_user']);
+Route::post('/updaterecord', [Payments::class, 'updaterecord']);
+Route::get('/c2btest', [Payments::class, 'c2btest']);
 Route::middleware(['checkIp'])->group(function () {
-    Route::post( '/app/c2bvalidation', 'Callbacks@C2BRequestValidation' );
-    Route::post( '/app/c2bconfirmation', 'Callbacks@processC2BRequestConfirmation' );
+    Route::post('/app/c2bvalidation', [Callbacks::class, 'C2BRequestValidation']);
+    Route::post('/app/c2bconfirmation', [Callbacks::class, 'processC2BRequestConfirmation']);
 });
-Route::get('/email/send','Callbacks@sendEmail');
-
-
+Route::get('/email/send', [Callbacks::class, 'sendEmail']);
