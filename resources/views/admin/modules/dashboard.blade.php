@@ -1,0 +1,31 @@
+@extends('admin.includes.body')
+@section('title', 'Dashboard')
+@section('subtitle','Dashboard')
+@section('content')
+    <div class="d-flex justify-content-end w-100">
+            <div class="ml-auto">
+                <input class="form-control" type="text" name="daterange" value="01/01/2018 - 01/15/2018" id="reportrange" />
+            </div>
+    </div>
+
+    <div class="row mt-2">
+
+        @foreach(\App\Models\Service::all() as $val)
+            <div class="col-12 col-md-3 col-xl-3 d-flex">
+                <div class="card flex-fill">
+                    <div class="card-body py-4">
+                        <div class="row">
+                            <div class="col">
+                                <h3 class="mb-2"><a href="{{ url('/grouptrans/'.\App\Models\Shortcode::where('id',$val->shortcode_id)->first()->shortcode.'/'.$val->service_name) }}">{{ ucfirst($val->service_name) }}</a></h3>
+                                <div class="mb-0">
+                                    Ksh {{ number_format($report[$val->service_name],2) }}
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+@endsection
